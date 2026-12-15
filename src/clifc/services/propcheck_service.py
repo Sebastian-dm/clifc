@@ -1,19 +1,22 @@
-import argparse, csv, hashlib, json, os, re, sys, time
-from typing import Any, Dict, List, Optional
+import csv
+import hashlib
+import json
+import os
+import re
+import sys
+import time
 from pathlib import Path
-
-import yaml
-from jsonschema import validate, ValidationError
-from jinja2 import Environment, FileSystemLoader, select_autoescape
-from rich.console import Console
-from rich.progress import track
+from typing import Any, Dict, List, Optional
 
 import ifcopenshell
-from ifcopenshell.file import file as IfcFile
+import yaml
 from ifcopenshell.util.element import get_psets
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from jsonschema import ValidationError, validate
+from rich.progress import track
 
-from importlib.resources import files
-from jinja2 import Environment, PackageLoader, select_autoescape
+from clifc._version import __version__
+
 
 class PropCheckService:
 
@@ -24,8 +27,8 @@ class PropCheckService:
                  verbose=False):
         self.ifcFilePaths = ifcFilePaths
         self.rules = self.load_rules(rulesPath)
-        self.schemaPath = self.load_schema(schemaPath)
-        self.templatePath = templatePath
+        self.schemaPath = str(schemaPath)
+        self.templatePath = Path(str(templatePath))
         self.outputPaths = [outputPath]*len(ifcFilePaths) if outputPath else [os.path.dirname(p) for p in ifcFilePaths]
         self.outputCsv = outputCsv
         self.includePassingRows = includePassingRows
@@ -33,7 +36,7 @@ class PropCheckService:
         
         # Validate rules against schema
         try:
-            validate(instance=self.rules, schema=self.schemaPath)
+            validate(instance=self.rules, schema=self.load_schema(self.schemaPath))
         except FileNotFoundError:
             print(f"Schema file '{self.schemaPath}' not found; skipping validation.")
         except ValidationError as e:
@@ -253,13 +256,13 @@ class PropCheckService:
 
         # Output HTML report
         env = Environment(
-            loader=PackageLoader("clifc", "templates"),
-            autoescape=select_autoescape(["html", "xml"]),
+            loader=FileSystemLoader(str(self.templatePath.parent)),
+            autoescape=select_autoescape(["html", "xml", "j2"]),
         )
-        tpl = env.get_template("propcheck.html.j2")
+        tpl = env.get_template(self.templatePath.name)
         meta = {
             "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "tool_version": "0.3.0",
+            "tool_version": __version__,
             "rules_hash": self.rules.get("_hash", ""),
         }
         html = tpl.render(summary=summary, by_rule=by_rule, violations=[v for v in violations if v["severity"] != "pass"], meta=meta, prop_values=prop_values)
@@ -270,4 +273,4 @@ class PropCheckService:
         with open(htmlPath, "w", encoding="utf-8") as fh:
             fh.write(html)
 
-        return 0
+        return 1 if summary["violations"] > 0 else 0

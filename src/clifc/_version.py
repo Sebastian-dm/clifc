@@ -1,0 +1,4 @@
+MAJOR = 1
+BUILD_DATE = "20261215"
+BUILD = 6
+__version__ = "1.20261215.6"

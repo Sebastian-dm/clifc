@@ -51,6 +51,11 @@ Outputs:
 - `propcheck_report.html`
 - `propcheck_report.csv` (when `--csv_out` is used)
 
+Report files are named after the input file when a single file is checked.
+`--templatepath` and `--schemapath` override the bundled template and rules schema.
+
+Exit codes: `0` no failing checks, `1` one or more violations (warnings do not count), `2`/`3` invalid input or rules.
+
 ## valueextract
 
 Extract values for a property path in `PsetName.PropertyName` format.
@@ -63,8 +68,8 @@ Options:
 
 - `-p, --property-name`: Property path (required).
 - `-o, --out`: Output text file path.
-- `--dedupe`: Remove duplicate values.
-- `--skip-empty`: Skip empty values.
+- `--dedupe / --no-dedupe`: Remove duplicate values (default: on).
+- `--skip-empty / --no-skip-empty`: Skip empty values (default: on).
 - `--ccs-xlsx`: Optional lookup file with `CCS` and `Hovedbegreb` columns.
 - `--concat-separator`: Separator used for concatenated lookup output.
 - `--default-hovedbegreb`: Fallback text when lookup misses.

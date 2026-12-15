@@ -2,16 +2,17 @@
 
 models/
 *.ifc
+!tests/data/cases/*.ifc
 
 *.bat
-!test/*.bat
+!examples/*.bat
 
-test/*.html
+examples/*.html
 
 
 
-*.yaml
-!rulesExample.yaml
+config/*.yaml
+!config/rulesExample.yaml
 
 
 # Byte-compiled / optimized / DLL files

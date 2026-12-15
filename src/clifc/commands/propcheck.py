@@ -1,10 +1,12 @@
-import os, sys
-import click
-
+import os
+import sys
 from importlib.resources import files
 
-from clifc.services.propcheck_service import PropCheckService
+import click
+
 from clifc.helpers.directory import DirectoryHelper
+from clifc.services.propcheck_service import PropCheckService
+
 
 @click.command()
 @click.argument("paths", nargs=-1, type=click.Path(exists=True))

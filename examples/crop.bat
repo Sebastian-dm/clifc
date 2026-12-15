@@ -12,6 +12,6 @@ cd /d "%~dp0/.."
 call ".venv/Scripts/activate"
 python "src/clifc/cli.py" crop^
        -o cropped.ifc^
-       models/KKU_K23_S1_N01.ifc^
+       models/model-1.ifc^
        "627506.000 1147902.900" "627538.000 1147884.100"
 pause

@@ -2,7 +2,7 @@
 import ifcopenshell
 import ifcopenshell.geom
 from ifcopenshell.file import file as IfcFile
-from shapely.geometry import box, Point
+from shapely.geometry import Point, box
 from tqdm import tqdm
 
 try:

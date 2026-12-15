@@ -1,6 +1,7 @@
+import uuid
+
 import ifcopenshell
 import ifcopenshell.util.element
-import uuid
 from ifcopenshell.file import file as IfcFile
 
 mappingDict = {

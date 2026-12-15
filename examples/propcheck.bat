@@ -15,6 +15,6 @@ cd /d "%~dp0/.."
 call ".venv/Scripts/activate"
 python "src/clifc/cli.py" propcheck^
 	-r "config/rulesExample.yaml"^
-	-o test^
-	models/KKU_K23_S1_N01.ifc
+	-o examples^
+	models/model-1.ifc
 pause

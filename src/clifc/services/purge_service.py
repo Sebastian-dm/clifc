@@ -1,9 +1,7 @@
 import ifcopenshell
-from ifcopenshell.file import file as IfcFile
-from ifcopenshell.ifcopenshell_wrapper import item
-
-import ifcopenshell.api.root
 import ifcopenshell.api.layer
+import ifcopenshell.api.root
+from ifcopenshell.file import file as IfcFile
 
 
 def entityName_in_purgelist(item, purgeList=None):

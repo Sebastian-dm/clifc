@@ -4,7 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "clifc"
-version = "0.1.0"
+dynamic = ["version"]
+requires-python = ">=3.10"
 
 dependencies = [
     "click",
@@ -19,5 +20,35 @@ dependencies = [
     "rich",
 ]
 
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
 [project.scripts]
 clifc = "clifc.cli:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"clifc.schemas" = ["*.json"]
+"clifc.templates" = ["*.j2"]
+
+[tool.setuptools.dynamic]
+version = {attr = "clifc._version.__version__"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+filterwarnings = ["ignore::pytest.PytestUnraisableExceptionWarning"]
+markers = ["realmodels: smoke tests over local models/*.ifc (skipped when absent)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]  # long click help strings; no formatter enforced yet
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E731"]

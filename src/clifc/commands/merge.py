@@ -1,6 +1,7 @@
 import sys
 
 import click
+from rich import print
 
 from clifc.helpers.directory import DirectoryHelper
 from clifc.services.merge_service import MergeService

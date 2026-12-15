@@ -1,10 +1,14 @@
 import click
+
+from clifc._version import __version__
 from clifc.commands.crop import crop
 from clifc.commands.merge import merge
 from clifc.commands.propcheck import propcheck
 from clifc.commands.valueextract import valueextract
 
+
 @click.group()
+@click.version_option(__version__, "--version", prog_name="clifc")
 def cli():
     pass
 

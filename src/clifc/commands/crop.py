@@ -1,5 +1,7 @@
 import click
+
 from clifc.services.crop_service import CropService
+
 
 @click.command()
 @click.argument("input_file")

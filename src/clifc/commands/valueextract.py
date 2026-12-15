@@ -1,6 +1,7 @@
 import sys
 
 import click
+from rich import print
 
 from clifc.helpers.directory import DirectoryHelper
 from clifc.services.value_extract_service import ValueExtractService
@@ -10,8 +11,8 @@ from clifc.services.value_extract_service import ValueExtractService
 @click.argument("paths", nargs=-1, type=click.Path(exists=True))
 @click.option("-p", "--property-name", "property_name", required=True, help="Property path in format PsetName.PropertyName")
 @click.option("-o", "--out", default="property_values.txt", help="Output txt file path")
-@click.option("--dedupe", is_flag=True, default=True, help="Remove duplicate values (keeps first-seen order before sorting)")
-@click.option("--skip-empty", is_flag=True, default=True, help="Skip empty-string values")
+@click.option("--dedupe/--no-dedupe", default=True, show_default=True, help="Remove duplicate values (keeps first-seen order before sorting)")
+@click.option("--skip-empty/--no-skip-empty", default=True, show_default=True, help="Skip empty-string values")
 @click.option("--ccs-xlsx", default=None, type=click.Path(exists=True, dir_okay=False), help="Optional XLSX lookup file with CCS and Hovedbegreb columns")
 @click.option("--concat-separator", default=" ", show_default=True, help="Separator used when concatenating matched Hovedbegreb")
 @click.option("--default-hovedbegreb", default="", help="Fallback Hovedbegreb when lookup entry is missing")

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # weekly: catches new ifcopenshell releases within the allowed range
+
+jobs:
+  test:
+    name: py${{ matrix.python }} / ifcopenshell ${{ matrix.ifcopenshell }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.10"
+            ifcopenshell: "==0.8.5" # lowest supported
+          - python: "3.13"
+            ifcopenshell: "" # latest allowed by pyproject (<0.9)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          if [ -n "${{ matrix.ifcopenshell }}" ]; then pip install "ifcopenshell${{ matrix.ifcopenshell }}"; fi
+          pip list | grep -i -E "ifcopenshell|click|shapely"
+
+      - name: Lint
+        run: ruff check src tests scripts
+
+      - name: Test
+        run: python -m pytest tests -q -rx
+
+  wheel:
+    name: wheel contents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build and check package data
+        run: |
+          python -m pip install build
+          python -m build --wheel
+          unzip -l dist/*.whl | tee contents.txt
+          grep -q "clifc/schemas/propcheck.schema.json" contents.txt
+          grep -q "clifc/templates/propcheck.html.j2" contents.txt

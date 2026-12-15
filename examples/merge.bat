@@ -10,7 +10,7 @@ REM   --help                  Show this message and exit.
 cd /d "%~dp0/.."
 call ".venv/Scripts/activate"
 python "src/clifc/cli.py" merge^
-	-o test/merged.ifc^
-	models/KKU_K23_S1_N01.ifc^
-	models/KKU_K23_S2_N01.ifc
+	-o examples/merged.ifc^
+	models/model-1.ifc^
+	models/model-2.ifc
 pause
