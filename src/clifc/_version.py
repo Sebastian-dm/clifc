@@ -1,4 +1,4 @@
 MAJOR = 1
 BUILD_DATE = "20261215"
-BUILD = 8
-__version__ = "1.20261215.8"
+BUILD = 9
+__version__ = "1.20261215.9"

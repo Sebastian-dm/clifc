@@ -16,7 +16,7 @@ user -> clifc (cli.py, click group)
 
 | Command | Command file | Service | Notes |
 |---|---|---|---|
-| `crop` | `commands/crop.py` | `services/crop_service.py` (`CropService.crop_file`) | Crops model to an XY rectangle (shapely) |
+| `crop` | `commands/crop.py` | `services/crop_service.py` (`CropService.crop_file`) | Crops model to a region: `rect`, `bounds`, `radius` or `polygon` subcommands (regions in `services/crop_regions.py`) |
 | `merge` | `commands/merge.py` | `services/merge_service.py` (`MergeService`) | Merges multiple IFC files into one |
 | `propcheck` | `commands/propcheck.py` | `services/propcheck_service.py` (`PropCheckService`) | Validates YAML rules (schema: `schemas/propcheck.schema.json`), renders `templates/propcheck.html.j2`, optional CSV |
 | `valueextract` | `commands/valueextract.py` | `services/value_extract_service.py` (`ValueExtractService`) | Extracts `Pset.Property` values; optional xlsx lookup (CCS -> Hovedbegreb) |

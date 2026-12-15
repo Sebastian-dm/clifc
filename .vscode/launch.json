@@ -12,9 +12,12 @@
             "cwd": "${workspaceFolder}",
             "args": [
                 "crop",
+                "rect",
                 "models/KKU_K19_S1_N20.ifc",
-                "627570.000 1147840.000",
-                "627610.000 1147870.000",
+                "--xmin=627570.000",
+                "--ymin=1147840.000",
+                "--xmax=627610.000",
+                "--ymax=1147870.000",
             ],
             "justMyCode": false,
             "console": "integratedTerminal"

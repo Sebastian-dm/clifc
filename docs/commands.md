@@ -17,16 +17,32 @@ clifc --help
 
 ## crop
 
-Crop an IFC file using two corner points (XY) defining a rectangle.
+Remove everything outside a region from an IFC file. Four modes (subcommands):
 
 ```bash
-clifc crop INPUT_FILE "X1 Y1" "X2 Y2" [-o OUTPUT_FILE] [-v]
+clifc crop rect    INPUT_FILE --xmin X --ymin Y --xmax X --ymax Y [options]
+clifc crop bounds  INPUT_FILE [--xmin X] [--ymin Y] [--xmax X] [--ymax Y] [options]
+clifc crop radius  INPUT_FILE --x X --y Y --radius R [options]
+clifc crop polygon INPUT_FILE --point "X,Y" --point "X,Y" --point "X,Y" [--point ...] [options]
 ```
 
-Options:
+- `rect`: all four bounds required.
+- `bounds`: like `rect`, every bound optional (at least one). Missing bounds are open: `--ymin 10000` removes everything below the plane y = 10000.
+- `radius`: keep elements within `R` of the point.
+- `polygon`: corners in order (either direction, closes automatically, concave allowed, at least 3). Alternatively `--points-file FILE` with one `X,Y` per line (`#` comments allowed).
+- A min greater than its max is an error (exit code 2). Bounds are inclusive.
+- Coordinates are world coordinates in metres (the map CRS when the model has an `IfcMapConversion`); the model's length unit is handled automatically. Negative values: `--xmin=-5` or `--xmin -5`.
 
-- `-o, --output_file`: Output IFC file path.
+Options (all modes):
+
+- `--include [touching|inside]` (default `touching`): keep elements that touch the region, or only those fully inside.
+- `--footprint [bounds|vertex]` (default `bounds`): `bounds` judges each element by its full XY bounding rectangle (a diagonal wall counts when its rectangle touches). `vertex` judges by the element's vertices (`touching` = any vertex inside, `inside` = all inside). `vertex` is tighter for diagonal elements but does not count an element that spans the region without a vertex inside it.
+- `-o, --output_file`: Output IFC file (default `<name>_cropped.ifc` next to the input).
 - `-v, --verbose`: Print additional diagnostics.
+
+Parts of an assembly are judged individually; an assembly is removed when no parts remain. Elements without geometry are judged by their placement point.
+
+Deprecated: `clifc crop INPUT_FILE "X1 Y1" "X2 Y2"` still works, prints a warning and runs `crop rect`.
 
 ## propcheck
 

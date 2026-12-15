@@ -1,5 +1,5 @@
 # 04 – crop: modes and hardening
-Status: todo
+Status: done
 Priority: medium
 Depends on: 01
 
@@ -68,17 +68,17 @@ Common options: `-o/--output_file`, `--include [touching|inside]` (default `touc
 - `placement_world_xy` moves to `helpers/` (shared with merge, see spec 05).
 
 ## Tasks
-- [ ] Introduce the region abstraction (bounds, radius), the `--include` and `--footprint` parameters; keep geometry-then-placement fallback.
-- [ ] Turn `crop` into a group with `rect`, `bounds`, `radius` and `polygon` subcommands (named options, validation, exit code 2 on bad input).
-- [ ] Legacy positional form routed to `rect` with a deprecation warning; robust parsing of the old strings.
-- [ ] Apply the model length unit to region coordinates (mm and metre models, S-CRP-2).
-- [ ] Remove elements with `ifcopenshell.api.root.remove_product` (as in `purge_service`); no dangling relations (S-CRP-6).
-- [ ] Remove assemblies left without parts, recursively (S-ASM-4).
-- [ ] Default output name via `Path.with_name` (S-CRP-8).
-- [ ] Count and (verbose) report elements where geometry failed and the placement fallback was used; replace the bare `except Exception` with specific exceptions.
-- [ ] Type hints; move `placement_world_xy` to `helpers/`.
-- [ ] Update `docs/commands.md`, the `.bat` examples in `examples/` and `AGENTS.md` if they mention `crop`.
-- [ ] Tests (see below).
+- [x] Introduce the region abstraction (bounds, radius), the `--include` and `--footprint` parameters; keep geometry-then-placement fallback.
+- [x] Turn `crop` into a group with `rect`, `bounds`, `radius` and `polygon` subcommands (named options, validation, exit code 2 on bad input).
+- [x] Legacy positional form routed to `rect` with a deprecation warning; robust parsing of the old strings.
+- [x] Apply the model length unit to region coordinates (mm and metre models, S-CRP-2).
+- [x] Remove elements with `ifcopenshell.api.root.remove_product` (as in `purge_service`); no dangling relations (S-CRP-6).
+- [x] Remove assemblies left without parts, recursively (S-ASM-4).
+- [x] Default output name via `Path.with_name` (S-CRP-8).
+- [x] Count and (verbose) report elements where geometry failed and the placement fallback was used; replace the bare `except Exception` with specific exceptions.
+- [x] Type hints; move `placement_world_xy` to `helpers/`.
+- [x] Update `docs/commands.md`, the `.bat` examples in `examples/` and `AGENTS.md` if they mention `crop`.
+- [x] Tests (see below).
 
 ## Tests
 Existing `tests/test_crop.py` uses the old positional form. Migrate the helper to the new subcommands and keep:
@@ -103,3 +103,10 @@ Existing `tests/test_crop.py` uses the old positional form. Migrate the helper t
 
 ## Open points
 None. (Footprint decided: `--footprint [bounds|vertex]`, default `bounds`.)
+
+
+## Implemented
+- Code: `commands/crop.py` (group, subcommands, legacy routing), `services/crop_regions.py` (regions), `services/crop_service.py`, `helpers/placement.py`.
+- Elements without representation but with a placement (`IfcElement`) are now judged by their placement point; spatial structure elements are never judged.
+- Tests: `tests/test_crop.py` (all spec 04 xfails removed, scenarios S-CRP-10..14 added).
+

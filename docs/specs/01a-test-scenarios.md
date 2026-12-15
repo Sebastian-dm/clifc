@@ -24,7 +24,7 @@ Legend for status per scenario: `[ ]` no test yet, `[x]` test written, `[~]` tes
 | S-REP-5 | `IfcOpeningElement` / voids and fillings (door/window in wall) | Openings are `IfcProduct` with representation; removing a wall may leave orphan opening or dangling `IfcRelVoidsElement` | 04 |
 | S-REP-6 | Presentation layers assigned to the representation vs. to individual items | `element_layers` checks both; test both and mapped items | 03 |
 | S-REP-7 | Large/multi-body element spanning the crop boundary | Kept if bbox intersects; verify boundary-touching and partial overlap | 04 |
-| S-REP-8 | Element with placement only (no representation) inside / outside boundary | Never evaluated by `crop` (see S-REP-1) | 04 |
+| S-REP-8 | Element with placement only (no representation) inside / outside boundary | Judged by its placement point (spec 04) | 04 |
 
 ## B. Assemblies, aggregation and property inheritance
 
@@ -98,6 +98,11 @@ Legend for status per scenario: `[ ]` no test yet, `[x]` test written, `[~]` tes
 | S-CRP-7 | Spatial elements (storey, site) with geometry or placement outside the boundary | Handled like any product with representation | 04 |
 | S-CRP-8 | Default output name when input path contains `.ifc` in a folder name or uppercase `.IFC` | `replace(".ifc", ...)` misbehaves | 04 |
 | S-CRP-9 | Output re-opens in ifcopenshell and passes basic integrity (no dangling references) | Not verified today | 04 |
+| S-CRP-10 | `rect`/`bounds` modes: open sides, plane on the boundary, `min > max` error, no bound given | Implemented in spec 04 | 04 |
+| S-CRP-11 | `radius` mode: inside, straddling, outside, `R <= 0`, mm model, map conversion | Implemented in spec 04 | 04 |
+| S-CRP-12 | `polygon` mode: concave shape, winding, boundary, invalid polygons, `--points-file` | Implemented in spec 04 | 04 |
+| S-CRP-13 | `--footprint bounds` vs `vertex` for diagonal elements and elements spanning the region | Implemented in spec 04 | 04 |
+| S-CRP-14 | Deprecated positional form `crop FILE "X1 Y1" "X2 Y2"` | Routed to `rect` with a warning | 04 |
 
 ## G. valueextract
 
