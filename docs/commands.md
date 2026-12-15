@@ -39,11 +39,12 @@ clifc propcheck [PATHS]... -r RULES_FILE [options]
 Options:
 
 - `-r, --rulespath`: Path to YAML rules file (required).
-- `-o, --outputfolder`: Output folder for reports.
+- `-o, --outputfolder`: Output folder for reports. Default: next to the input file, or the current folder when several inputs are given.
 - `-s, --schemapath`: Override JSON schema path.
 - `-t, --templatepath`: Override HTML template path.
 - `-c, --csv_out`: Generate CSV output.
 - `-a, --all`: Include passing rows in CSV.
+- `--fail-on [violation|warning|never]`: When to exit with code 1 (default: `violation`).
 - `-v, --verbose`: Verbose output.
 
 Outputs:
@@ -53,8 +54,15 @@ Outputs:
 
 Report files are named after the input file when a single file is checked.
 `--templatepath` and `--schemapath` override the bundled template and rules schema.
+When several inputs share a file name, the `file` column shows the path relative to their common folder.
 
-Exit codes: `0` no failing checks, `1` one or more violations (warnings do not count), `2`/`3` invalid input or rules.
+Exit codes: `0` no failing checks, `1` violations (or warnings with `--fail-on warning`), `2`/`3` invalid input or rules (`3` = rules file invalid or not matching the schema).
+
+Rules file notes:
+
+- `targetEntities` include subtypes (`IfcElement` covers `IfcWall`); an element matched by several entries is checked once. An entity name that does not exist in a file's IFC schema is reported as a warning and skipped.
+- `defaults.ignoredEntities` also covers subtypes.
+- `inherit` (in `defaults`, overridable per check) controls where a property may be read from: `type` (the element's type; the default) and `parent` (aggregate parents, nearest first, e.g. parts of an `IfcElementAssembly`). Example: `inherit: [type, parent]`. An element's own value wins over its type's, and a nearer parent wins over a farther one. `targetEntityProperties` filters use `defaults.inherit`.
 
 ## valueextract
 

@@ -5,19 +5,22 @@ from importlib.resources import files
 import click
 
 from clifc.helpers.directory import DirectoryHelper
-from clifc.services.propcheck_service import PropCheckService
+from clifc.services.propcheck_service import FAIL_ON_CHOICES, PropCheckService, RulesValidationError
 
 
 @click.command()
 @click.argument("paths", nargs=-1, type=click.Path(exists=True))
 @click.option("-r", "--rulespath", required=True, type=click.Path(exists=True), help="YAML rules file")
-@click.option("-o", "--outputfolder", default=None, help="Folder to output reports to (default: current folder)")
+@click.option("-o", "--outputfolder", default=None,
+              help="Folder to output reports to (default: next to the input file; current folder for several inputs)")
 @click.option("-s", "--schemapath", default=None, help="Path to override the default JSON schema file for rules validation")
 @click.option("-t", "--templatepath", default=None, help="Path to override the default HTML template for report generation")
 @click.option("-c", "--csv_out", is_flag=True, default=False, help="Export results to CSV file")
 @click.option("-a", "--all", is_flag=True, default=False, help="Include all (also passing) rows in CSV")
+@click.option("--fail-on", "fail_on", type=click.Choice(FAIL_ON_CHOICES), default="violation", show_default=True,
+              help="When to exit with code 1: on violations, on violations or warnings, or never")
 @click.option("-v", "--verbose", is_flag=True, default=False, help="Enable verbose output")
-def propcheck(paths, rulespath, outputfolder, schemapath, templatepath, csv_out, all, verbose):
+def propcheck(paths, rulespath, outputfolder, schemapath, templatepath, csv_out, all, fail_on, verbose):
     """Check IFC files against property rules defined in a YAML file.
     """
     if paths is None or len(paths) == 0:
@@ -38,13 +41,18 @@ def propcheck(paths, rulespath, outputfolder, schemapath, templatepath, csv_out,
     if templatepath is None:
         templatepath = files("clifc.templates").joinpath("propcheck.html.j2")
 
-    propcheck_service = PropCheckService(ifcFilePaths,
-                                         rulesPath=rulespath,
-                                         outputPath=outputfolder,
-                                         schemaPath=schemapath,
-                                         templatePath=templatepath,
-                                         outputCsv=csv_out,
-                                         includePassingRows=all,
-                                         verbose=verbose)
+    try:
+        propcheck_service = PropCheckService(ifcFilePaths,
+                                             rulesPath=rulespath,
+                                             outputPath=outputfolder,
+                                             schemaPath=schemapath,
+                                             templatePath=templatepath,
+                                             outputCsv=csv_out,
+                                             includePassingRows=all,
+                                             verbose=verbose,
+                                             failOn=fail_on)
+    except RulesValidationError as e:
+        click.echo(str(e))
+        sys.exit(3)
     exit_code = propcheck_service.propcheck()
     sys.exit(exit_code)

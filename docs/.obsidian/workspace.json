@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "specs/02-ci.md",
+                "file": "specs/03-propcheck-refactor.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "02-ci"
+              "title": "03-propcheck-refactor"
             }
           }
         ]
@@ -191,10 +191,10 @@
   "active": "d3dc7a12a4f9fa0f",
   "lastOpenFiles": [
     "specs/README.md",
+    "specs/02-ci.md",
     "specs/01-testing.md",
     "specs/08-packaging-tooling.md",
     "specs/01a-test-scenarios.md",
-    "specs/06-cli-consistency.md",
-    "specs/02-ci.md"
+    "specs/06-cli-consistency.md"
   ]
 }

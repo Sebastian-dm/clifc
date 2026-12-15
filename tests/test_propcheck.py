@@ -4,8 +4,6 @@ from pathlib import Path
 import pytest
 from conftest import rule
 
-XFAIL_03 = lambda why: pytest.mark.xfail(strict=True, reason=f"spec 03: {why}")
-
 
 def run_propcheck(invoke, tmp_path, ifcs, rules_path, *extra, out_name="out"):
     ifcs = [ifcs] if not isinstance(ifcs, (list, tuple)) else list(ifcs)
@@ -126,7 +124,6 @@ def test_S_ASM_1_parent_not_inherited_by_default(invoke, tmp_path, messy_model, 
     assert severity(rows, "part_a") == "fail"
 
 
-@XFAIL_03("defaults.inherit is not in the schema/engine yet")
 def test_S_ASM_1_part_inherits_from_parent_when_enabled(invoke, tmp_path, messy_model, write_rules):
     path, _ = messy_model
     rules = write_rules([rule(**PATTERN)], defaults={"inherit": ["type", "parent"]})
@@ -136,7 +133,6 @@ def test_S_ASM_1_part_inherits_from_parent_when_enabled(invoke, tmp_path, messy_
     assert severity(rows, "part_b") == "pass"
 
 
-@XFAIL_03("per-check inherit override not supported yet")
 def test_S_ASM_1_per_check_inherit_override(invoke, tmp_path, messy_model, write_rules):
     path, _ = messy_model
     check = rule(**PATTERN)
@@ -145,7 +141,6 @@ def test_S_ASM_1_per_check_inherit_override(invoke, tmp_path, messy_model, write
     assert severity(rows, "part_a") == "pass"
 
 
-@XFAIL_03("defaults.inherit is not in the schema/engine yet")
 def test_S_ASM_3_multi_level_parent_chain(invoke, tmp_path, messy_model, write_rules):
     path, _ = messy_model
     rules = write_rules([rule(allowedValues=["C01"])], defaults={"inherit": ["parent"]})
@@ -153,7 +148,6 @@ def test_S_ASM_3_multi_level_parent_chain(invoke, tmp_path, messy_model, write_r
     assert severity(rows, "deep_part") == "pass"
 
 
-@XFAIL_03("defaults.inherit is not in the schema/engine yet")
 def test_S_ASM_3_nearest_parent_wins(invoke, tmp_path, builder, write_rules):
     b = builder()
     part = b.add_element(name="p", container=False)
@@ -176,7 +170,6 @@ def test_S_ASM_2_rule_on_assembly_itself(invoke, tmp_path, messy_model, write_ru
 
 # ---- S-RUL: rules engine ----------------------------------------------------------------------
 
-@XFAIL_03("element matched by IfcElement and IfcWall is checked twice")
 def test_S_RUL_1_overlapping_targets_not_double_counted(invoke, tmp_path, messy_model, write_rules):
     path, _ = messy_model
     _, rows, _ = run_propcheck(
@@ -193,15 +186,13 @@ def test_S_REP_5_ignored_entities_exact_match(invoke, tmp_path, messy_model, wri
     assert [r for r in rows if r["entity"] == "IfcWall"]
 
 
-@XFAIL_03("ignoredEntities does not cover subtypes")
 def test_S_RUL_2_ignored_entities_cover_subtypes(invoke, tmp_path, messy_model, write_rules):
     path, _ = messy_model
-    rules = write_rules([rule(targets=("IfcElement",), **PATTERN)], defaults={"ignoredEntities": ["IfcBuiltElement"]})
+    rules = write_rules([rule(targets=("IfcElement",), **PATTERN)], defaults={"ignoredEntities": ["IfcBuildingElement"]})
     _, rows, _ = run_propcheck(invoke, tmp_path, path, rules)
     assert not [r for r in rows if r["entity"] == "IfcWall"]
 
 
-@XFAIL_03("unknown entity names are silently swallowed")
 def test_S_RUL_3_unknown_entity_is_reported(invoke, tmp_path, messy_model, write_rules):
     path, _ = messy_model
     result, _, _ = run_propcheck(invoke, tmp_path, path, write_rules([rule(targets=("IfcDoesNotExist",))]))
@@ -233,14 +224,13 @@ def test_S_RUL_6_invalid_rules_exit_code(invoke, tmp_path, messy_model, write_ru
     assert result.exit_code == 3
 
 
-@XFAIL_03("constructor calls sys.exit instead of raising")
 def test_S_RUL_6_service_raises_instead_of_exiting(tmp_path, write_rules):
     from importlib.resources import files
 
-    from clifc.services.propcheck_service import PropCheckService
+    from clifc.services.propcheck_service import PropCheckService, RulesValidationError
 
     bad = write_rules([{"id": "R1"}])
-    with pytest.raises(Exception):  # noqa: B017 - exact type is decided in spec 03
+    with pytest.raises(RulesValidationError):
         PropCheckService(
             [], rulesPath=str(bad),
             schemaPath=files("clifc.schemas").joinpath("propcheck.schema.json"),
@@ -248,7 +238,6 @@ def test_S_RUL_6_service_raises_instead_of_exiting(tmp_path, write_rules):
         )
 
 
-@XFAIL_03("rows are keyed by file name only; same name in two folders collides")
 def test_S_RUL_7_same_filename_in_two_folders(invoke, tmp_path, builder, write_rules):
     paths = []
     for folder in ("a", "b"):
@@ -348,3 +337,59 @@ def test_S_PRP_6_value_types_from_ifc(invoke, tmp_path, builder, write_rules):
         rules = write_rules([rule(prop=prop, allowedValues=[expected])], name=f"{prop}.yaml")
         _, rows, _ = run_propcheck(invoke, tmp_path, path, rules, out_name=prop)
         assert severity(rows, "t") == "pass", prop
+
+
+# ---- spec 03: inherit, output location, fail-on ------------------------------------------------
+
+def test_S_ASM_1_inherit_validation_rejects_unknown_value(invoke, tmp_path, messy_model, write_rules):
+    path, _ = messy_model
+    rules = write_rules([rule(**PATTERN)], defaults={"inherit": ["grandparent"]})
+    result, _, _ = run_propcheck(invoke, tmp_path, path, rules)
+    assert result.exit_code == 3
+
+
+def test_S_ASM_1_inherit_parent_only_ignores_type(invoke, tmp_path, messy_model, write_rules):
+    path, _ = messy_model
+    rules = write_rules([rule(**PATTERN)], defaults={"inherit": ["parent"]})
+    _, rows, _ = run_propcheck(invoke, tmp_path, path, rules)
+    assert severity(rows, "wall_typed") == "fail"
+    assert severity(rows, "part_a") == "pass"
+
+
+def test_S_ASM_1_inherit_applies_to_target_filters(invoke, tmp_path, messy_model, write_rules):
+    path, _ = messy_model
+    r = rule(**PATTERN)
+    r["targetEntityProperties"] = [{"KKU.Identifikation": ["B01"]}]
+    rules = write_rules([r], defaults={"inherit": ["parent"]})
+    _, rows, _ = run_propcheck(invoke, tmp_path, path, rules)
+    assert {row["name"] for row in rows} == {"part_a", "part_b"}
+
+
+def test_S_RUL_11_multiple_inputs_without_output_folder_use_current_dir(
+    invoke, tmp_path, builder, write_rules, monkeypatch
+):
+    paths = []
+    for name in ("one", "two"):
+        b = builder()
+        b.add_element(name="w", psets={"KKU": {"Identifikation": "A01"}})
+        (tmp_path / name).mkdir()
+        paths.append(b.write(tmp_path / name / "model.ifc"))
+    workdir = tmp_path / "work"
+    workdir.mkdir()
+    monkeypatch.chdir(workdir)
+    result = invoke("propcheck", *paths, "-r", write_rules([rule(**PATTERN)]))
+    assert result.exit_code == 0, result.output
+    assert (workdir / "propcheck_report.html").exists()
+    assert not (tmp_path / "one" / "propcheck_report.html").exists()
+
+
+def test_S_RUL_12_fail_on_option(invoke, tmp_path, builder, write_rules):
+    b = builder()
+    b.add_element(name="none")
+    path = b.write(tmp_path / "m.ifc")
+    warn = write_rules([rule(**PATTERN)], defaults={"when_missing_property": "warn"})
+    fail = write_rules([rule(**PATTERN)], name="fail.yaml")
+    assert run_propcheck(invoke, tmp_path, path, warn, "--fail-on", "warning")[0].exit_code == 1
+    assert run_propcheck(invoke, tmp_path, path, warn, "--fail-on", "violation")[0].exit_code == 0
+    assert run_propcheck(invoke, tmp_path, path, fail, "--fail-on", "never")[0].exit_code == 0
+    assert run_propcheck(invoke, tmp_path, path, fail)[0].exit_code == 1

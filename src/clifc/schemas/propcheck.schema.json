@@ -2,6 +2,13 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
   "required": ["version", "rules"],
+  "definitions": {
+    "inherit": {
+      "type": "array",
+      "items": {"enum": ["type", "parent"]},
+      "uniqueItems": true
+    }
+  },
   "properties": {
     "version": {"type": "integer"},
     "ifc_schemas": {"type": "array", "items": {"type": "string"}},
@@ -11,7 +18,8 @@
         "scope": {"enum": ["elements", "types", "both"]},
         "when_missing_property": {"enum": ["fail", "warn", "skip"]},
         "case_sensitive": {"type": "boolean"},
-        "ignoredEntities": {"type": "array", "items": {"type": "string"}}
+        "ignoredEntities": {"type": "array", "items": {"type": "string"}},
+        "inherit": {"$ref": "#/definitions/inherit"}
       },
       "additionalProperties": false
     },
@@ -48,7 +56,8 @@
                 "property": {"type": "string"},
                 "required": {"type": "boolean"},
                 "allowedValues": {"type": "array", "items": {"type": "string"}},
-                "pattern": {"type": "string"}
+                "pattern": {"type": "string"},
+                "inherit": {"$ref": "#/definitions/inherit"}
               },
               "additionalProperties": false
             }

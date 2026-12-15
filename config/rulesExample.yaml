@@ -6,6 +6,7 @@ defaults:
   when_missing_property: fail
   case_sensitive: false
   ignoredEntities: [IfcOpeningElement]
+  # inherit: [type, parent]   # where properties may come from; default is [type]
 
 rules:
   - id: Identifikation
