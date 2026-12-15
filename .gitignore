@@ -9,7 +9,7 @@ models/
 
 examples/*.html
 
-
+.obsidian/
 
 config/*.yaml
 !config/rulesExample.yaml
