@@ -19,7 +19,7 @@ Statuses: `todo` | `in-progress` | `blocked` | `done`.
 | 01  | [Testing foundation](01-testing.md) ([scenario catalog](01a-test-scenarios.md)) | high     | –          | done   |
 | 02  | [CI](02-ci.md)                                                                  | high     | 01         | done   |
 | 03  | [propcheck refactor](03-propcheck-refactor.md)                                  | high     | 01         | done   |
-| 04  | [crop hardening](04-crop-hardening.md)                                          | medium   | 01         | todo   |
+| 04  | [crop modes and hardening](04-crop-hardening.md)                               | medium   | 01         | todo   |
 | 05  | [merge correctness](05-merge-correctness.md)                                    | medium   | 01         | todo   |
 | 06  | [CLI and code consistency](06-cli-consistency.md)                               | medium   | 01         | todo   |
 | 07  | [Dead code and unexposed services](07-dead-code.md)                             | low      | 06         | todo   |
