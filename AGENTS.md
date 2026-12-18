@@ -57,7 +57,7 @@ Install dev tools with `pip install -e ".[dev]"`, then run `python -m pytest tes
 
 ## Agent working rules
 
-- Conclude every set of changes by running `python scripts/bump_version.py` and then `pip install -e .` (inside the repo's venv, e.g. `.venv\Scripts\python scripts\bump_version.py` then `.venv\Scripts\python -m pip install -e .`) so the installed `clifc` reflects the code and `clifc --version` shows a new build.
+- Conclude every set of **code** changes (anything under `src/`) by running `python scripts/bump_version.py` and then `pip install -e .` (inside the repo's venv, e.g. `.venv\Scripts\python scripts\bump_version.py` then `.venv\Scripts\python -m pip install -e .`) so the installed `clifc` reflects the code and `clifc --version` shows a new build. Skip both for docs-, spec-, or test-only changes.
 - Version format is `MAJOR.YYYYMMDD.BUILD` (e.g. `1.20261215.3`), kept in `src/clifc/_version.py`. Edit `MAJOR` manually; never edit the date/build by hand, use the bump script (build resets to 1 on a new date).
 - Planned work is tracked in `docs/specs/` (index in `docs/specs/README.md`). Pick a spec, set its status, tick tasks, and mark it `done` when acceptance criteria pass.
 - Make small, targeted changes; match existing style (plain functions/classes, no heavy frameworks).
