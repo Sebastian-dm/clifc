@@ -1,5 +1,5 @@
 # 10 – propagate: copy aggregate psets down to aggregated parts
-Status: todo
+Status: done
 Priority: medium
 Depends on: 01
 
@@ -49,7 +49,7 @@ clifc propagate INPUT_PATH [-o OUTPUT] [--pset NAME ...] [--recursive/--no-recur
 - [ ] `--pset` filter incl. comma-separated and warning for unknown names.
 - [ ] `--recursive` and `--on-conflict` handling.
 - [ ] Document in `docs/commands.md` and the code map in `docs/architecture.md`; add an `examples/propagate.bat` smoke script.
-- [ ] Add scenarios (prefix S-PRP) to `01a-test-scenarios.md` and tests in `tests/test_propagate.py`.
+- [ ] Add scenarios (prefix S-PPG) to `01a-test-scenarios.md` and tests in `tests/test_propagate.py`.
 - [ ] Update the spec index in `docs/specs/README.md`.
 
 ## Tests

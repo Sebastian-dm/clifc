@@ -3,6 +3,7 @@ import click
 from clifc._version import __version__
 from clifc.commands.crop import crop
 from clifc.commands.merge import merge
+from clifc.commands.propagate import propagate
 from clifc.commands.propcheck import propcheck
 from clifc.commands.valueextract import valueextract
 
@@ -14,6 +15,7 @@ def cli():
 
 cli.add_command(crop)
 cli.add_command(merge)
+cli.add_command(propagate)
 cli.add_command(propcheck)
 cli.add_command(valueextract)
 

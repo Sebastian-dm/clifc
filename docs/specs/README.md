@@ -25,7 +25,7 @@ Statuses: `todo` | `in-progress` | `blocked` | `done`.
 | 07  | [Dead code and unexposed services](07-dead-code.md)                             | low      | 06         | todo   |
 | 08  | [Packaging and tooling](08-packaging-tooling.md)                                | medium   | –          | in-progress   |
 | 09  | [Documentation](09-documentation.md)                                            | medium   | –          | todo   |
-| 10  | [propagate command](10-propagate.md)                                            | medium   | 01         | todo   |
+| 10  | [propagate command](10-propagate.md)                                            | medium   | 01         | done   |
 
 ## Spec template
 

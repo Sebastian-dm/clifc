@@ -8,6 +8,7 @@ CLIFC provides these commands:
 - `propcheck`
 - `valueextract`
 - `merge`
+- `propagate`
 
 Use:
 
@@ -111,6 +112,25 @@ Options:
 
 - `-o, --output-file`: Output merged IFC path (default: `merged.ifc`).
 - `-v, --verbose`: Print additional validation details.
+
+## propagate
+
+Assign the psets of an `IfcRelAggregates` relating object (assembly) to every object it aggregates. Parts are added to the assembly's existing `IfcRelDefinesByProperties` (shared pset, no copies). Re-running changes nothing.
+
+```bash
+clifc propagate INPUT_PATH [-o OUTPUT_FILE] [--pset NAME]... [--recursive/--no-recursive] [--on-conflict skip|overwrite] [--include-quantities] [--dry-run] [-v]
+```
+
+Options:
+
+- `INPUT_PATH`: IFC file or directory.
+- `-o, --output_file`: Output path, single-file input only (default: `<stem>_propagated.ifc` next to each input).
+- `--pset`: Pset name to propagate; repeatable or comma-separated. Default: all psets on the aggregating object. Unknown names give a warning.
+- `--recursive/--no-recursive`: Pass psets on through nested aggregation (default: recursive).
+- `--on-conflict`: Part already has a pset with the same name: `skip` (default) keeps it, `overwrite` replaces it.
+- `--include-quantities`: Also propagate `IfcElementQuantity` sets (off by default).
+- `--dry-run`: Report changes, write nothing.
+- `-v, --verbose`: Per-part details.
 
 ## Notes
 
